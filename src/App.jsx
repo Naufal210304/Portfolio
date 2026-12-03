@@ -1,63 +1,100 @@
-import { useEffect, useMemo, useState } from "react";
-import Particles, { initParticlesEngine } from "@tsparticles/react";
-import { loadLinksPreset } from "@tsparticles/preset-links";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Route, Routes, useLocation } from "react-router-dom";
+import Navigation from "./components/layout/Navigation.jsx";
+import CustomCursor from "./components/ui/CustomCursor.jsx";
+import SplashScreen from "./components/ui/SplashScreen.jsx";
+import Home from "./pages/Home.jsx";
+import ProjectDetail from "./pages/ProjectDetail.jsx";
+import { profile } from "./data/profile.js";
 
-const App = () => {
-  const [init, setInit] = useState(false);
+const SPLASH_STORAGE_KEY = "portfolio-splash-shown";
+
+function shouldShowSplash() {
+  try {
+    return window.sessionStorage.getItem(SPLASH_STORAGE_KEY) !== "true";
+  } catch {
+    return false;
+  }
+}
+
+function NotFound() {
+  return (
+    <>
+      <Navigation />
+      <main className="not-found page-container">
+        <p className="eyebrow">404 / PAGE NOT FOUND</p>
+        <h1 className="display-heading">This page is off the canvas.</h1>
+        <a className="text-link" href="/">
+          Return to the portfolio <span aria-hidden="true">↗</span>
+        </a>
+      </main>
+      <footer className="site-footer page-container">
+        <span>{profile.shortName}</span>
+        <span>© {new Date().getFullYear()}</span>
+      </footer>
+    </>
+  );
+}
+
+export default function App() {
+  const location = useLocation();
+  const [showSplash, setShowSplash] = useState(shouldShowSplash);
+  const [isHeroReady, setIsHeroReady] = useState(() => !showSplash);
 
   useEffect(() => {
-    initParticlesEngine(async (engine) => {
-      await loadLinksPreset(engine);
-    }).then(() => {
-      setInit(true);
+    if (!location.hash) {
+      if (location.pathname !== "/") window.scrollTo({ top: 0, behavior: "auto" });
+      return;
+    }
+
+    const sectionId = location.hash.slice(1);
+    requestAnimationFrame(() => {
+      document.getElementById(sectionId)?.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "auto"
+          : "smooth",
+      });
     });
-  }, []);
+  }, [location.hash, location.pathname]);
 
-  const options = useMemo(
-    () => ({
-      preset: "links",
-      background: {
-        color: { value: "#000000" }
-      },
-      particles: {
-        color: { value: "#0818cc" }, // custom particle color
-        links: {
-          color: "#38bdf8", // custom link color
-          enable: true,
-          distance: 150,
-          opacity: 0.5,
-          width: 2
-        }
-      }
-    }),
-    []
-  );
+  const handleSplashComplete = () => {
+    try {
+      window.sessionStorage.setItem(SPLASH_STORAGE_KEY, "true");
+    } catch {
+      setShowSplash(false);
+      return;
+    }
 
-  if (init) {
-    return (
-      <div style={{ position: "relative", width: "100vw", height: "100vh", overflow: "hidden" }}>
-        <Particles
-          id="tsparticles"
-          options={options}
-          style={{ position: "absolute", width: "100vw", height: "100vh", zIndex: 0 }}
-        />
-        <div className="flex flex-col items-center justify-center h-screen w-full absolute top-0 left-0 z-10">
-          <h1 className="text-white text-5xl md:text-7xl font-bold mb-6 text-center drop-shadow-lg">
-            MyPortfolio<span className="text-blue-400">.</span>
-          </h1>
-          <p className="text-white text-lg md:text-2xl mb-8 text-center max-w-xl drop-shadow">
-            Di sini kamu bisa menemukan project, skill, dan sedikit cerita tentang perjalanan saya sebagai developer.
-          </p>
-          <Link to="/main" className="hover:border-blue-400 border-2 text-white font-semibold py-3 px-8 rounded-full text-lg shadow-lg transition duration-200">
-            Explore Now
-          </Link>
-        </div>
+    setShowSplash(false);
+  };
+
+  const handleHeroRevealStart = () => {
+    setIsHeroReady(true);
+  };
+
+  return (
+    <>
+      <div
+        className={showSplash ? "app-content-is-splashing" : undefined}
+        aria-hidden={showSplash}
+        inert={showSplash}
+      >
+        <Routes>
+          <Route path="/" element={<Home isSplashComplete={isHeroReady} />} />
+          <Route
+            path="/projects/:slug"
+            element={<ProjectDetail isSplashComplete={isHeroReady} />}
+          />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
       </div>
-    );
-  }
-
-  return null;
-};
-
-export default App;
+      {showSplash && (
+        <SplashScreen
+          onRevealStart={handleHeroRevealStart}
+          onComplete={handleSplashComplete}
+        />
+      )}
+      <CustomCursor />
+    </>
+  );
+}

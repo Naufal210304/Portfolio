@@ -1,3 +1,7 @@
+import kabarbaikImage from "../assets/archive/projects/kabarbaik.jpg";
+import foodlensImage from "../assets/archive/projects/foodlens.jpg";
+import shanelOutdoorImage from "../assets/archive/projects/Rent.png";
+
 export const projects = [
   {
     id: "kabarbaik",
@@ -9,8 +13,8 @@ export const projects = [
     overview:
       "KabarBaik.id is a digital invitation business focused on creating personalized online invitations with elegant visual designs. The platform presents various invitation themes and allows customers to select a design and submit their order.",
     role: "Founder & Web Developer",
-    techStack: [],
-    image: null,
+    techStack: ["React.js", "WordPress", "MySQL"],
+    image: kabarbaikImage,
     demo: "https://kabarbaik.site.je",
   },
   {
@@ -24,6 +28,18 @@ export const projects = [
       "FoodLens is an academic thesis project that applies the YOLOv8 object detection algorithm to identify multiple food objects from digital images. The application combines detection results with food portion weights entered manually by users to calculate nutritional information using food nutrition reference data.",
     role: "Researcher & Web Developer",
     techStack: ["React.js", "Python", "YOLOv8", "MySQL"],
-    image: null,
+    image: foodlensImage,
   },
+  {
+    id: "shanel-outdoor",
+    slug: "shanel-outdoor",
+    title: "Shanel Outdoor",
+    category: "Outdoor Equipment Rental",
+    description: "A website for Shanel Outdoor equipment rentals.",
+    overview:
+      "A website presenting Shanel Outdoor's outdoor equipment rental service.",
+    role: "Web Developer",
+    techStack: ["React.js"],
+    image: shanelOutdoorImage,
+  }
 ];
